@@ -75,7 +75,7 @@ function App() {
   }, [showWrapped])
 
   return (
-    <div className="flex h-screen bg-spotify-dark text-spotify-text overflow-hidden">
+    <div className="spotify flex h-screen bg-spotify-dark text-spotify-text overflow-hidden">
       <Sidebar 
         onWrappedClick={() => setShowWrapped(true)} 
         onNavClick={handleNavClick}
