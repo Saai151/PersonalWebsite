@@ -1,8 +1,8 @@
 import type { BlogPost } from '@/data/blogPosts';
 
-const SITE_TITLE = 'Saai Arora - Portfolio';
+const SITE_TITLE = 'Saai Arora';
 const SITE_DESCRIPTION =
-  'Software engineer & builder. Essays and projects by Saai Arora.';
+  'Co-founder and CTO of Replicas. From Toronto, living in San Francisco.';
 
 function ensureMeta(
   selector: string,
@@ -69,7 +69,7 @@ export function applyBlogPostMeta(post: BlogPost, pageUrl: string) {
   setMetaProperty('og:description', description);
   setMetaProperty('og:url', pageUrl);
 
-  setMetaName('twitter:card', 'summary');
+  setMetaName('twitter:card', 'summary_large_image');
   setMetaName('twitter:title', post.title);
   setMetaName('twitter:description', description);
 
@@ -83,7 +83,7 @@ export function resetBlogDocumentMeta(siteUrl: string) {
   setMetaProperty('og:title', SITE_TITLE);
   setMetaProperty('og:description', SITE_DESCRIPTION);
   setMetaProperty('og:url', siteUrl);
-  setMetaName('twitter:card', 'summary');
+  setMetaName('twitter:card', 'summary_large_image');
   setMetaName('twitter:title', SITE_TITLE);
   setMetaName('twitter:description', SITE_DESCRIPTION);
   setLinkRel('canonical', siteUrl);

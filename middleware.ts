@@ -17,6 +17,14 @@ function escapeTitleText(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 }
 
+/** Swaps the content of a tag index.html already has. `content` must be escaped. */
+function setMeta(html: string, attr: 'name' | 'property', key: string, content: string): string {
+  return html.replace(
+    new RegExp(`<meta ${attr}="${key}" content="[^"]*"`),
+    () => `<meta ${attr}="${key}" content="${content}"`
+  );
+}
+
 export const config = {
   matcher: '/blog/:path*',
 };
@@ -62,43 +70,18 @@ export default async function middleware(request: Request) {
   const ogTitle = escapeHtmlAttr(post.title);
   const titleText = escapeTitleText(post.title);
 
+  html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${titleText} | Saai Arora</title>`);
+  html = setMeta(html, 'name', 'description', description);
+  html = setMeta(html, 'property', 'og:type', 'article');
+  html = setMeta(html, 'property', 'og:title', ogTitle);
+  html = setMeta(html, 'property', 'og:description', description);
+  html = setMeta(html, 'name', 'twitter:title', ogTitle);
+  html = setMeta(html, 'name', 'twitter:description', description);
   html = html.replace(
-    '<title>Saai Arora - Portfolio</title>',
-    `<title>${titleText} | Saai Arora - Portfolio</title>`
-  );
-  html = html.replace(
-    '<meta name="description" content="Software engineer &amp; builder. Essays and projects by Saai Arora." />',
-    `<meta name="description" content="${description}" />`
-  );
-  html = html.replace(
-    '<meta property="og:type" content="website" />',
-    '<meta property="og:type" content="article" />'
-  );
-  html = html.replace(
-    '<meta property="og:title" content="Saai Arora - Portfolio" />',
-    `<meta property="og:title" content="${ogTitle}" />`
-  );
-  html = html.replace(
-    '<meta property="og:description" content="Software engineer &amp; builder. Essays and projects by Saai Arora." />',
-    `<meta property="og:description" content="${description}" />`
-  );
-  html = html.replace(
-    '<meta name="twitter:title" content="Saai Arora - Portfolio" />',
-    `<meta name="twitter:title" content="${ogTitle}" />`
-  );
-  html = html.replace(
-    '<meta name="twitter:description" content="Software engineer &amp; builder. Essays and projects by Saai Arora." />',
-    `<meta name="twitter:description" content="${description}" />`
-  );
-
-  const extraHead = `    <meta property="og:url" content="${escapeHtmlAttr(pageUrl)}" />
+    '</head>',
+    () => `  <meta property="og:url" content="${escapeHtmlAttr(pageUrl)}" />
     <link rel="canonical" href="${escapeHtmlAttr(pageUrl)}" />
-`;
-
-  html = html.replace(
-    '<meta name="twitter:card" content="summary" />',
-    `<meta name="twitter:card" content="summary" />
-${extraHead}`
+  </head>`
   );
 
   const headers = new Headers(indexRes.headers);
