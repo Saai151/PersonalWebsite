@@ -12,26 +12,19 @@ npm run build    # type-checks, then builds to dist/
 
 | To change | Edit |
 | --- | --- |
-| Jobs, projects, links, quoted posts | `src/data/portfolio.ts` |
-| The yearly numbers, including how many windows are lit | `YEAR` in `src/data/portfolio.ts` |
+| Journey, projects and profile links | `src/data/portfolio.ts` |
+| Intro and "Away from the desk" | `src/site/Home.tsx` |
 | Blog posts | `src/data/blogPosts.ts` |
-| CN Tower lights (each one also sets the site's accent) | `src/site/lights.ts` |
-| Styles | `src/site/site.css` |
+| Colours, type and spacing | `src/site/site.css` |
 
-## The skyline
-
-`src/site/skyline.ts` lays out Toronto for the current screen size and lights exactly
-`YEAR.pullRequestsMerged` windows, skipping any that a nearer building, the dome or the tower
-would hide. The count in the caption is the count in the picture.
-
-`public/og.png`, the link preview image, is a 1200x630 screenshot of it. Retake it if the name,
-intro or skyline changes.
+The CN Tower at the top right switches between light and dark. The site follows the system setting
+until someone clicks it.
 
 ## Routes
 
-`/work`, `/projects` and `/blog` are the home page scrolled to that section. `/blog/:slug` is a post.
-`/internships` and `?post=slug` still work and redirect. `/spotify` is the earlier Spotify-themed
-portfolio, loaded only when visited.
+`/internships`, `/projects` and `/blog` open the home page at that section. `/blog/:slug` is a post, and
+old `?post=slug` links redirect to it. `/spotify` is the earlier Spotify-themed portfolio, loaded only
+when visited.
 
 ## Link previews for posts
 

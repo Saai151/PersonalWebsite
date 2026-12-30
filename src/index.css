@@ -32,7 +32,6 @@
     @apply border-border;
   }
   body {
-    background: #070a18;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
