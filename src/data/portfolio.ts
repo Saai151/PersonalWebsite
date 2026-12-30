@@ -42,7 +42,7 @@ export const journey: Stop[] = [
     year: '2025',
     company: 'Shopify',
     role: 'Software engineer intern',
-    summary: 'On the checkout team, where I cut validation errors by 55%.',
+    summary: 'On the checkout team, where I cut validation errors by 55%. Met Tobi.',
   },
   {
     year: '2025',
