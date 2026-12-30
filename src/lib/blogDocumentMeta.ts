@@ -2,7 +2,7 @@ import type { BlogPost } from '@/data/blogPosts';
 
 const SITE_TITLE = 'Saai Arora';
 const SITE_DESCRIPTION =
-  'Co-founder and CTO of Replicas. From Toronto, living in San Francisco.';
+  'Co-founder and CTO of Replicas. From Toronto, based in San Francisco.';
 
 function ensureMeta(
   selector: string,

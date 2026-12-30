@@ -28,12 +28,7 @@ export default function Home() {
       <section>
         <p>
           I’m co-founder and CTO of <a href={LINKS.replicas}>Replicas</a>, where every coding agent
-          gets its own computer in the cloud. I’m from Toronto and live in San Francisco.
-        </p>
-        <p>
-          I merged 2,221 pull requests in 2026, with as many as 61 agents working for me at once.
-          The one I wrote by hand{' '}
-          <a href={`${LINKS.x}/status/2116708601712804084`}>scored 0 out of 5</a>.
+          gets its own computer in the cloud. I’m from Toronto, based in San Francisco.
         </p>
         <p className="links">
           <a href={LINKS.x}>X</a>
@@ -91,8 +86,9 @@ export default function Home() {
       <section>
         <h2>Away from the desk</h2>
         <p>
-          Raptors games, a lot of movies, and the mini hoop at the office, where I’ve won four
-          championships in a row. I miss wearing my Timbs.
+          Mostly Raptors basketball and movies. There’s a mini hoop at the office, and I’ve won four
+          championships in a row on it. The worst part of San Francisco is that I can’t wear my
+          Timbs.
         </p>
         <figure>
           <img
@@ -109,7 +105,7 @@ export default function Home() {
             height={640}
             loading="lazy"
           />
-          <figcaption>“Perfect spot to spawn some cloud agents,” I posted, both times.</figcaption>
+          <figcaption>Two perfect spots to spawn some cloud agents.</figcaption>
         </figure>
       </section>
     </main>
