@@ -22,9 +22,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <Routes>
         <Route element={<Site />}>
-          {/* One element for every section, so moving between them only scrolls. */}
+          {/* One element for every section, which Home scrolls to. */}
           <Route path="/:section?" element={<HomeOrLegacyPost />} />
-          <Route path="/internships" element={<Navigate to="/work" replace />} />
           <Route path="/blog/:slug" element={<Post />} />
         </Route>
         <Route

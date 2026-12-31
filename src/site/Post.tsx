@@ -20,7 +20,7 @@ export default function Post() {
   const { sections } = post;
 
   return (
-    <main className={sections ? 'post post-with-toc' : 'post'}>
+    <main className="post">
       <header>
         <h1>{post.title}</h1>
         <p>
@@ -48,7 +48,7 @@ export default function Post() {
               </section>
             ))
           : <Paragraphs text={post.paragraphs} />}
-        <Link to="/blog" className="go">
+        <Link to="/blog" className="back">
           More writing
         </Link>
       </article>
