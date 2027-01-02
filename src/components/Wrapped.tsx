@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react'
-import { X, ChevronRight, ChevronLeft, Github, Loader2, Code, Zap } from 'lucide-react'
+import React, { useState } from 'react'
+import { X, ChevronRight, ChevronLeft, Github, Code, Zap } from 'lucide-react'
 import { Button } from './ui/button'
-import { GitHubService } from '../lib/github'
 import CountUpNumber from './CountUpNumber'
 import './Wrapped.css'
 
@@ -15,191 +14,41 @@ interface LanguageStat {
   color: string
 }
 
-interface ProjectStat {
-  name: string
-  metric: string
-  description: string
-  tech: string[]
+// Use the existing sample recap. Client builds must never receive GitHub credentials.
+const wrappedData = {
+  totalCommits: 1280,
+  totalPRs: 73,
+  prodIncidents: 3,
+  languages: [
+    { name: 'TypeScript', percentage: 26, color: '#3178c6' },
+    { name: 'Go', percentage: 24, color: '#00add8' },
+    { name: 'Ruby', percentage: 22, color: '#cc342d' },
+    { name: 'Java', percentage: 12, color: '#ed8b00' },
+    { name: 'JavaScript', percentage: 10, color: '#f7df1e' },
+    { name: 'Python', percentage: 6, color: '#3776ab' },
+  ],
+  topProjects: [
+    { name: 'Squeak', metric: '700+ users', description: 'Revenue-generating platform', tech: ['React', 'Go', 'Supabase', 'AWS'] },
+    { name: 'Modaflows', metric: 'Private project', description: 'Enterprise workflow automation', tech: ['TypeScript', 'React'] },
+    { name: 'PickUp', metric: 'Full-stack MVP', description: 'Social sports platform', tech: ['Express.js', 'React', 'AWS'] },
+  ],
+  topRepos: [
+    { name: 'squeak-backend', commits: 423 },
+    { name: 'modaflows', commits: 312 },
+    { name: 'squeak-frontend', commits: 271 },
+    { name: 'pickup-app', commits: 189 },
+    { name: 'shopify/checkout', commits: 30 },
+  ],
+  activeDays: 210,
+  peakDay: 'Tuesday',
+  peakTime: '11 PM',
+  repoCount: 16,
+  contributions: 1353,
 }
 
 const Wrapped: React.FC<WrappedProps> = ({ onClose }) => {
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isAnimating, setIsAnimating] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
-  const [wrappedData, setWrappedData] = useState({
-    totalCommits: 0,
-    totalPRs: 0,
-    prodIncidents: 3,
-    languages: [] as LanguageStat[],
-    topProjects: [] as ProjectStat[],
-    topRepos: [] as Array<{ name: string; commits: number }>,
-    activeDays: 0,
-    peakDay: 'Tuesday',
-    peakTime: '11 PM',
-    repoCount: 0,
-    contributions: 0,
-  })
-
-  const getLanguageColor = (language: string): string => {
-    const colors: { [key: string]: string } = {
-      'TypeScript': '#3178c6', 'JavaScript': '#f7df1e', 'Go': '#00add8',
-      'Python': '#3776ab', 'Java': '#ed8b00', 'C++': '#00599c',
-      'C': '#a8b9cc', 'Rust': '#000000', 'Ruby': '#cc342d',
-      'PHP': '#777bb4', 'Swift': '#fa7343', 'Kotlin': '#7f52ff',
-      'Dart': '#0175c2', 'HTML': '#e34c26', 'CSS': '#1572b6',
-      'Shell': '#89e051', 'Dockerfile': '#384d54', 'Makefile': '#427819',
-    }
-    return colors[language] || '#1ED760'
-  }
-
-  // Fetch GitHub data on component mount
-  useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true)
-      try {
-        const token = import.meta.env.VITE_GITHUB_TOKEN
-        const hasToken = !!token
-        
-        if (!hasToken) {
-          console.warn('⚠️ VITE_GITHUB_TOKEN not found. Using mock data.')
-          throw new Error('No GitHub token provided')
-        }
-
-        console.log('🔍 Fetching real GitHub data...')
-        const github = new GitHubService('saai151', token)
-        
-        // Try to get contribution data from GraphQL
-        let userContributions
-        let contributionsByRepo
-        try {
-          [userContributions, contributionsByRepo] = await Promise.all([
-            github.getUserContributions(),
-            github.getContributionsByRepo(),
-          ])
-          console.log('✅ Fetched GraphQL contribution data:', userContributions)
-        } catch (error) {
-          console.warn('⚠️ GraphQL API failed, using REST API fallback:', error)
-          userContributions = null
-          contributionsByRepo = null
-        }
-
-        const repos = await github.getRepositories()
-        await github.getLanguagePercentages()
-
-        // Use GraphQL data if available, otherwise fall back to REST API
-        let totalCommits
-        let topRepos
-        
-        if (userContributions && contributionsByRepo) {
-          totalCommits = userContributions.totalCommitContributions
-          topRepos = contributionsByRepo
-            .sort((a: any, b: any) => b.commits - a.commits)
-            .slice(0, 5)
-            .map((item: any) => ({
-              name: item.repo,
-              commits: item.commits
-            }))
-        } else {
-          // Fallback to REST API (only your own repos)
-          totalCommits = await github.getTotalCommitCount()
-          topRepos = await github.getTopReposByCommits(5)
-        }
-
-        // Add hardcoded Shopify contributions
-        const SHOPIFY_COMMITS = 30
-        const SHOPIFY_PRS = 10
-        
-        totalCommits = totalCommits + SHOPIFY_COMMITS
-        const adjustedPRs = (userContributions?.totalPullRequestContributions || Math.floor(totalCommits / 20)) + SHOPIFY_PRS
-
-        // Hardcoded language percentages
-        const languages: LanguageStat[] = [
-          { name: 'Python', percentage: 30, color: getLanguageColor('Python') },
-          { name: 'Ruby', percentage: 20, color: getLanguageColor('Ruby') },
-          { name: 'TypeScript', percentage: 18, color: getLanguageColor('TypeScript') },
-          { name: 'Go', percentage: 15, color: getLanguageColor('Go') },
-          { name: 'Java', percentage: 10, color: getLanguageColor('Java') },
-          { name: 'JavaScript', percentage: 7, color: getLanguageColor('JavaScript') },
-        ]
-
-        const topProjects: ProjectStat[] = topRepos.slice(0, 3).map((repo: any, index: number) => {
-          const repoDetails = repos.find((r: any) => r.name === repo.name || repo.name.includes(r.name))
-          return {
-            name: repo.name.includes('/') ? repo.name.split('/')[1] : repo.name,
-            metric: `${repo.commits} commits`,
-            description: index === 0 ? 'Most commits' : index === 1 ? 'Second most active' : 'Third most active',
-            tech: repoDetails?.language ? [repoDetails.language] : ['Various'],
-          }
-        })
-
-        const activeDays = Math.min(365, repos.length * 15)
-
-        // Add Shopify to top repos
-        const hasShopify = topRepos.some((repo: any) => 
-          repo.name.toLowerCase().includes('shopify') || repo.name.toLowerCase().includes('checkout')
-        )
-        
-        if (!hasShopify) {
-          topRepos.unshift({
-            name: 'shopify/checkout',
-            commits: SHOPIFY_COMMITS
-          })
-          topRepos = topRepos.slice(0, 5) // Keep only top 5
-        }
-
-        setWrappedData({
-          totalCommits,
-          totalPRs: adjustedPRs,
-          prodIncidents: 3,
-          languages,
-          topProjects,
-          topRepos,
-          activeDays,
-          peakDay: 'Tuesday',
-          peakTime: '11 PM',
-          repoCount: repos.length,
-          contributions: totalCommits + adjustedPRs,
-        })
-      } catch (error) {
-        console.error('❌ Error fetching GitHub data:', error)
-        setWrappedData({
-          totalCommits: 1280,
-          totalPRs: 73,
-          prodIncidents: 3,
-          languages: [
-            { name: 'TypeScript', percentage: 26, color: '#3178c6' },
-            { name: 'Go', percentage: 24, color: '#00add8' },
-            { name: 'Ruby', percentage: 22, color: '#cc342d' },
-            { name: 'Java', percentage: 12, color: '#ed8b00' },
-            { name: 'JavaScript', percentage: 10, color: '#f7df1e' },
-            { name: 'Python', percentage: 6, color: '#3776ab' },
-          ],
-          topProjects: [
-            { name: 'Squeak', metric: '700+ users', description: 'Revenue-generating platform', tech: ['React', 'Go', 'Supabase', 'AWS'] },
-            { name: 'Modaflows', metric: 'Private project', description: 'Enterprise workflow automation', tech: ['TypeScript', 'React'] },
-            { name: 'PickUp', metric: 'Full-stack MVP', description: 'Social sports platform', tech: ['Express.js', 'React', 'AWS'] },
-          ],
-          topRepos: [
-            { name: 'squeak-backend', commits: 423 },
-            { name: 'modaflows', commits: 312 },
-            { name: 'squeak-frontend', commits: 271 },
-            { name: 'pickup-app', commits: 189 },
-            { name: 'shopify/checkout', commits: 30 },
-          ],
-          activeDays: 210,
-          peakDay: 'Tuesday',
-          peakTime: '11 PM',
-          repoCount: 16,
-          contributions: 1353,
-        })
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    fetchData()
-  }, [])
-
   const slides = [
     { id: 0, component: <IntroSlide />, bg: 'from-[#1ED760]/30 via-[#121212] to-[#000000]' },
     { id: 1, component: <HookSlide data={wrappedData} />, bg: 'from-[#00D4FF]/30 via-[#121212] to-[#000000]' },
@@ -230,17 +79,6 @@ const Wrapped: React.FC<WrappedProps> = ({ onClose }) => {
         setIsAnimating(false)
       }, 400)
     }
-  }
-
-  if (isLoading) {
-    return (
-      <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-16 h-16 text-[#1ED760] animate-spin mx-auto mb-6" />
-          <p className="text-white text-2xl font-bold mb-2 font-circular">Compiling your year...</p>
-        </div>
-      </div>
-    )
   }
 
   return (
@@ -312,6 +150,7 @@ const Wrapped: React.FC<WrappedProps> = ({ onClose }) => {
 const IntroSlide: React.FC = () => {
   return (
     <div className="text-center px-4 max-w-5xl wrapped-slide">
+      <p className="mb-4 text-sm text-white/80">Sample recap · Demo data</p>
       <div className="mb-8 md:mb-12 relative">
         <div className="w-40 h-40 md:w-80 md:h-80 mx-auto bg-gradient-to-br from-[#1ED760] via-[#00D4FF] to-[#8B5CF6] rounded-full blur-3xl opacity-50 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-pulse"></div>
         <div className="w-40 h-40 md:w-80 md:h-80 mx-auto bg-gradient-to-br from-[#1ED760] via-[#00D4FF] to-[#8B5CF6] rounded-[2rem] md:rounded-[3rem] shadow-2xl flex items-center justify-center wrapped-blob wrapped-gradient relative overflow-hidden rotate-3 hover:rotate-6 transition-transform duration-700">
